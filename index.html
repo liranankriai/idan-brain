@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המוח של עידן</title>
+<meta name="theme-color" content="#5b3df5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="המוח של עידן">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2ff; --card:#ffffff; --ink:#1d1640; --muted:#6b6590; --line:#e6e2fb;
+    --brand:#5b3df5; --brand2:#9b5cff; --ok:#12b886; --bad:#fa5252; --warn:#f59f00;
+    --radius:20px; --shadow:0 8px 30px rgba(60,40,160,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Rubik',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+  body{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+  button{font-family:inherit;cursor:pointer;border:none}
+  .wrap{max-width:540px;margin:0 auto;padding:0 16px 28px}
+  .hero{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+        padding:calc(26px + env(safe-area-inset-top)) 20px 64px;border-radius:0 0 32px 32px;text-align:center}
+  .hero h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .hero p{margin:6px 0 0;opacity:.9;font-size:15px}
+  .lift{margin-top:-44px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:17px;font-weight:700}
+  .modes{display:grid;gap:10px}
+  .mode{display:flex;align-items:center;gap:14px;text-align:right;background:#faf9ff;border:2px solid var(--line);
+        border-radius:16px;padding:14px;font-size:16px;color:var(--ink);transition:.15s}
+  .mode .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex-shrink:0}
+  .mode b{display:block;font-size:17px}
+  .mode small{color:var(--muted);font-size:13px}
+  .mode.sel{border-color:var(--brand);background:#f1edff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:9px 13px;border-radius:999px;background:#f1effa;color:var(--ink);font-size:14px;border:2px solid transparent}
+  .chip.sel{background:#ece6ff;border-color:var(--brand);color:var(--brand);font-weight:700}
+  .row{display:flex;gap:8px}
+  .seg{flex:1;padding:11px 0;border-radius:12px;background:#f1effa;font-size:16px;font-weight:500;color:var(--ink);border:2px solid transparent}
+  .seg.sel{border-color:var(--brand);background:#ece6ff;color:var(--brand);font-weight:700}
+  .cta{width:100%;padding:17px;border-radius:16px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+       color:#fff;font-size:19px;font-weight:700;box-shadow:0 10px 24px rgba(91,61,245,.35)}
+  .cta:active{transform:scale(.98)}
+  .ghost{width:100%;padding:14px;border-radius:14px;background:#fff;color:var(--brand);font-size:16px;font-weight:700;border:2px solid var(--line)}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px}
+
+  /* quiz */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+  .x{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:var(--shadow);font-size:18px;color:var(--muted)}
+  .prog{flex:1;height:10px;background:#e4dffb;border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));border-radius:99px;transition:width .3s}
+  .timer{min-width:66px;text-align:center;font-weight:700;background:#fff;border-radius:12px;padding:9px 8px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+  .timer.low{color:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.07)}}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+  .qnum{color:var(--muted);font-size:14px;margin-inline-start:8px}
+  .qtext{font-size:21px;font-weight:700;line-height:1.5;margin:14px 0 4px;white-space:pre-line}
+  .qtext.ltr{direction:ltr;text-align:center;font-size:26px;letter-spacing:1px}
+  .qtext.big{font-size:32px;letter-spacing:2px;white-space:nowrap;overflow-x:auto;text-align:center;direction:ltr;margin:22px 0 10px}
+  .tipbox{background:#fff8e6;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#7a5200;margin-bottom:12px}
+  .opts{display:grid;gap:10px;margin-top:14px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;border:2px solid var(--line);
+       border-radius:16px;padding:15px 14px;font-size:18px;color:var(--ink);transition:.15s;min-height:60px}
+  .opt .l{width:32px;height:32px;border-radius:10px;background:#f1effa;display:grid;place-items:center;font-weight:700;color:var(--brand);flex-shrink:0;font-size:15px}
+  .opt.big .v{font-size:26px;direction:ltr;letter-spacing:2px}
+  .opt:active{transform:scale(.985)}
+  .opt.picked{border-color:var(--brand);background:#f1edff}
+  .opt.right{border-color:var(--ok);background:#e6fcf5}
+  .opt.right .l{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:#fff0f0}
+  .opt.wrong .l{background:var(--bad);color:#fff}
+  .opt:disabled{cursor:default}
+  .feedback{border-radius:16px;padding:14px;margin-top:14px;font-size:15px;line-height:1.6}
+  .feedback.ok{background:#e6fcf5;color:#0b6e50}
+  .feedback.no{background:#fff0f0;color:#a61e1e}
+  .feedback b{display:block;font-size:17px;margin-bottom:4px}
+  .next{margin-top:14px}
+
+  /* results */
+  .score{text-align:center;padding:8px 0 4px}
+  .ring{width:170px;height:170px;margin:0 auto;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .n{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800}
+  .ring .n small{display:block;font-size:14px;color:var(--muted);font-weight:500;text-align:center}
+  .msg{font-size:20px;font-weight:700;margin:10px 0 2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .stat{background:#f7f5ff;border-radius:14px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .tbar{margin:10px 0}
+  .tbar .h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+  .tbar .b{height:10px;background:#eeeaf9;border-radius:99px;overflow:hidden}
+  .tbar .b i{display:block;height:100%;border-radius:99px}
+  .qitem{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .qitem.ok{border-color:#b2f2dc}
+  .qitem.no{border-color:#ffc9c9}
+  .qitem .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+  .qitem .qq{font-weight:700;margin:6px 0;white-space:pre-line;line-height:1.5}
+  .qitem .qq.ltr{direction:ltr;text-align:right}
+  .qitem .qq.big{direction:ltr;text-align:right;font-size:20px;letter-spacing:2px}
+  .qitem .ans{font-size:14px;line-height:1.7}
+  .qitem .exp{background:#f7f5ff;border-radius:12px;padding:10px;margin-top:8px;font-size:14px;line-height:1.6}
+  .badge{font-weight:700;border-radius:8px;padding:2px 8px;font-size:12px}
+  .badge.ok{background:#e6fcf5;color:#0b8a63}
+  .badge.no{background:#fff0f0;color:#c92a2a}
+  .hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .hist:last-child{border:none}
+  .hist b{font-size:16px}
+  .wrap2{flex-wrap:wrap}
+  .wrap2 .seg{flex:1 1 22%;min-width:70px}
+  .lvl{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;margin-inline-start:6px;vertical-align:middle}
+  .lvl1{background:#e6fcf5;color:#0b8a63} .lvl2{background:#fff4e0;color:#b25e00} .lvl3{background:#ffe8ec;color:#c2255c}
+  .lvlnow{font-size:12px;color:var(--muted);margin-top:6px}
+  .testbar{position:sticky;top:0;z-index:20;background:#ffd43b;color:#5c3c00;text-align:center;font-weight:700;font-size:14px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+  .hero{position:relative}
+  .lock{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;width:38px;height:38px;font-size:16px;opacity:.75}
+  .modal{position:fixed;inset:0;background:rgba(20,10,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .sheet{background:#fff;width:100%;max-width:540px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .sheet h2{margin:0 0 6px;font-size:20px}
+  .sheet input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);margin-top:10px;font-family:inherit}
+  .err{color:var(--bad);font-weight:700;margin-top:8px;text-align:center}
+  .hidden{display:none!important}
+  .pop{animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="testBar" class="testbar hidden">🧪 מצב בדיקה · התוצאות לא נספרות לעידן</div>
+
+<!-- מסך הבית -->
+<section id="home">
+  <div class="hero">
+    <button class="lock" id="lockBtn" aria-label="מצב בדיקה להורים">🔒</button>
+    <h1>🧠 המוח של עידן</h1>
+    <p>תרגול לקראת מבחן המחוננים</p>
+  </div>
+  <div class="wrap lift">
+    <div class="card">
+      <h2>איך מתרגלים היום?</h2>
+      <div class="modes" id="modes">
+        <button class="mode sel" data-mode="learn"><span class="ic" style="background:#fff3d6">📖</span><span><b>לימוד</b><small>טיפ לכל נושא, והסבר מיד אחרי כל תשובה</small></span></button>
+        <button class="mode" data-mode="free"><span class="ic" style="background:#e3f9f0">🎯</span><span><b>תרגול חופשי</b><small>בלי שעון. הציון וההסברים בסוף</small></span></button>
+        <button class="mode" data-mode="timed"><span class="ic" style="background:#ffe8e8">⏱️</span><span><b>תרגול עם זמן</b><small>דקה לכל שאלה, כמו במבחן האמיתי</small></span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>נושאים</h2>
+      <div class="chips" id="chips"></div>
+      <div class="hint">אפשר לבחור כמה נושאים יחד</div>
+    </div>
+    <div class="card">
+      <h2>כמה שאלות?</h2>
+      <div class="row" id="counts">
+        <button class="seg" data-n="5">5</button>
+        <button class="seg sel" data-n="10">10</button>
+        <button class="seg" data-n="20">20</button>
+        <button class="seg" data-n="30">30</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>רמת קושי</h2>
+      <div class="row wrap2" id="levels">
+        <button class="seg sel" data-l="auto">🎯 מותאם</button>
+        <button class="seg" data-l="1">קל</button>
+        <button class="seg" data-l="2">בינוני</button>
+        <button class="seg" data-l="3">קשה</button>
+      </div>
+      <div class="hint" id="lvlHint">במצב "מותאם", כל נושא ממשיך מהרמה שעידן הגיע אליה. אחרי 2 תשובות נכונות ברצף הרמה עולה, ואחרי 2 טעויות ברצף היא יורדת.</div>
+    </div>
+    <button class="cta" id="start">יאללה, מתחילים! 🚀</button>
+    <div class="card" id="histCard" style="margin-top:14px">
+      <h2>התרגולים האחרונים</h2>
+      <div id="hist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- מסך השאלה -->
+<section id="quiz" class="hidden">
+  <div class="wrap">
+    <div class="topbar">
+      <button class="x" id="quit" aria-label="יציאה">✕</button>
+      <div class="prog"><i id="bar"></i></div>
+      <div class="timer hidden" id="timer">0:00</div>
+    </div>
+    <div class="card pop" id="qcard"></div>
+  </div>
+</section>
+
+<!-- מסך התוצאות -->
+<section id="results" class="hidden">
+  <div class="hero" style="padding-bottom:70px">
+    <h1 id="rTitle">סיימת!</h1>
+    <p id="rSub"></p>
+  </div>
+  <div class="wrap lift">
+    <div class="card score">
+      <div class="ring">
+        <svg width="170" height="170"><circle cx="85" cy="85" r="72" stroke="#eeeaf9" stroke-width="16" fill="none"/>
+          <circle id="arc" cx="85" cy="85" r="72" stroke="url(#g)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4" style="transition:stroke-dashoffset 1s ease"/>
+          <defs><linearGradient id="g"><stop offset="0" stop-color="#9b5cff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs></svg>
+        <div class="n"><div><span id="pct">0</span><small>ציון</small></div></div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="stats">
+        <div class="stat"><b id="sRight">0</b><span>נכונות</span></div>
+        <div class="stat"><b id="sWrong">0</b><span>טעויות</span></div>
+        <div class="stat"><b id="sAvg">0</b><span>שניות לשאלה</span></div>
+      </div>
+    </div>
+    <div class="card"><h2>לפי נושא</h2><div id="byTopic"></div></div>
+    <div class="card"><h2>כל השאלות</h2><div id="qlist"></div></div>
+    <div class="row" style="gap:10px">
+      <button class="cta" id="again" style="flex:2">עוד תרגול 🔁</button>
+      <button class="ghost" id="home2" style="flex:1">לבית</button>
+    </div>
+  </div>
+</section>
+
+<!-- חלון מצב בדיקה (להורים) -->
+<div id="testModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div id="tmLogin">
+      <h2>🔒 מצב בדיקה להורים</h2>
+      <p class="hint">במצב בדיקה התוצאות נשמרות בנפרד, ולא נספרות בהתקדמות של עידן.</p>
+      <input id="tmCode" type="password" inputmode="numeric" autocomplete="off" placeholder="הקלידו קוד" maxlength="12">
+      <div id="tmErr" class="err hidden">הקוד לא נכון</div>
+      <div class="row" style="margin-top:12px"><button class="cta" id="tmEnter" style="flex:2">כניסה</button><button class="ghost" id="tmCancel" style="flex:1">ביטול</button></div>
+    </div>
+    <div id="tmActive" class="hidden">
+      <h2>🧪 מצב בדיקה פעיל</h2>
+      <p class="hint">כל תרגול שתעשו עכשיו יופיע בלוח המעקב בלשונית "הבדיקות שלי" בלבד.</p>
+      <button class="ghost" id="tmClear" style="margin-bottom:10px">🗑 מחיקת תוצאות הבדיקה מהלוח</button>
+      <div id="tmMsg" class="hint hidden"></div>
+      <div class="row" style="margin-top:10px"><button class="cta" id="tmExit" style="flex:2">יציאה ממצב בדיקה</button><button class="ghost" id="tmClose" style="flex:1">סגירה</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+// ---------- הגדרות ----------
+const SECONDS_PER_Q = 60;          // בתרגול עם זמן: דקה לכל שאלה
+const UP_AFTER = 2;                // במצב מותאם: עולים רמה אחרי 2 תשובות נכונות ברצף
+const DOWN_AFTER = 2;              // ויורדים רמה אחרי 2 טעויות ברצף
+// לאן נשלחות התוצאות (טופס גוגל של ההורים). כל תרגול שמסתיים נשלח לשם.
+const FORM_URL = '';   // עדיין לא חובר טופס: התוצאות נשמרות בטלפון ונשלחות כשיחובר
+const FORM_FIELD = '';
+QUESTIONS.forEach((q,i)=>q.id=i); // מספר קבוע לכל שאלה, לצורך מעקב
+const LETTERS = ['א','ב','ג','ד'];
+const $ = s => document.querySelector(s);
+
+let mode = 'learn', count = 10, level = 'auto';
+let selTopics = new Set(Object.keys(TOPICS));
+let S = null; // מצב התרגול הנוכחי
+
+// ---------- מצב בדיקה להורים ----------
+// הקוד עצמו לא שמור כאן, רק "טביעת אצבע" שלו (SHA-256), כדי שלא יהיה גלוי בקוד.
+const TEST_CODE_HASH = '0a4e3e70597a358b9447fa8a647aadf5b76dde95c8e4ab02e5f8cee6caa1cd28';
+let TEST = false;
+try{ TEST = localStorage.getItem('idan_testmode')==='1'; }catch(e){}
+// במצב בדיקה כל השמירות בטלפון נעשות בשמות נפרדים, כדי לא לגעת בנתונים של עידן
+function K(name){ return (TEST?'idan_test_':'idan_')+name; }
+
+// ניקוי חד-פעמי של כל מה שנשמר בטלפון לפני ההשקה (תרגולי בדיקה מהיום הראשון)
+try{
+  if(localStorage.getItem('idan_reset')!=='2026-11-29'){
+    ['hist','lvl','seen'].forEach(n=>{ localStorage.removeItem('idan_'+n); localStorage.removeItem('idan_test_'+n); });
+    localStorage.removeItem('idan_outbox');
+    localStorage.setItem('idan_reset','2026-11-29');
+  }
+}catch(e){}
+
+// ---------- שמירה בטלפון ----------
+function loadJSON(k, d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function loadHist(){ return loadJSON(K('hist'), []); }
+function saveHist(h){ saveJSON(K('hist'), h.slice(0,15)); }
+// הרמה הנוכחית של עידן בכל נושא (למצב "מותאם")
+function loadLvl(){ return loadJSON(K('lvl'), {}); }
+// שאלות שהוצגו לאחרונה, כדי לא לחזור עליהן מהר מדי
+function loadSeen(){ return loadJSON(K('seen'), []); }
+function markSeen(id){ const s=loadSeen().filter(x=>x!==id); s.push(id); saveJSON(K('seen'), s.slice(-600)); }
+
+// ---------- עזרים ----------
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
+function show(id){ ['home','quiz','results'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id)); window.scrollTo(0,0); }
+// גודל הכתב בשאלות צורות: סדרה ארוכה מקבלת כתב קטן יותר כדי שתישאר בשורה אחת
+function bigSize(txt){ return Math.max(15, Math.min(32, Math.floor(560/[...txt].length))); }
+function lvlBadge(l){ return `<span class="lvl lvl${l}">${LEVELS[l]}</span>`; }
+
+// ---------- מסך הבית ----------
+function renderChips(){
+  $('#chips').innerHTML = Object.entries(TOPICS).map(([k,t]) =>
+    `<button class="chip ${selTopics.has(k)?'sel':''}" data-t="${k}">${t.icon} ${t.name}</button>`).join('');
+}
+$('#chips').addEventListener('click', e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.t;
+  if(selTopics.has(k)){ if(selTopics.size>1) selTopics.delete(k); } else selTopics.add(k);
+  renderChips();
+});
+$('#modes').addEventListener('click', e=>{
+  const b=e.target.closest('.mode'); if(!b) return;
+  mode=b.dataset.mode;
+  document.querySelectorAll('#modes .mode').forEach(m=>m.classList.toggle('sel',m===b));
+});
+$('#counts').addEventListener('click', e=>{
+  const b=e.target.closest('.seg'); if(!b) return;
+  count=+b.dataset.n;
+  document.querySelectorAll('#counts .seg').forEach(m=>m.classList.toggle('sel',m===b));
+});
+$('#levels').addEventListener('click', e=>{
+  const b=e.target.closest('.seg'); if(!b) return;
+  level=b.dataset.l;
+  document.querySelectorAll('#levels .seg').forEach(m=>m.classList.toggle('sel',m===b));
+  $('#lvlHint').classList.toggle('hidden', level!=='auto');
+});
+function renderHist(){
+  const h=loadHist();
+  $('#histCard').classList.toggle('hidden', !h.length);
+  const names={learn:'לימוד',free:'תרגול חופשי',timed:'תרגול עם זמן'};
+  $('#hist').innerHTML = h.slice(0,5).map(r=>`<div class="hist"><span>${names[r.mode]} · ${r.n} שאלות<br><small style="color:var(--muted)">${new Date(r.d).toLocaleDateString('he-IL')}</small></span><b style="color:${r.pct>=80?'var(--ok)':r.pct>=60?'var(--warn)':'var(--bad)'}">${r.pct}</b></div>`).join('');
+}
+
+// ---------- בחירת שאלות ----------
+// סדר הנושאים בתרגול: הנושאים שנבחרו מתחלפים, ואז מערבבים
+function planTopics(){
+  const tops=shuffle([...selTopics]); const out=[];
+  for(let i=0;i<count;i++) out.push(tops[i%tops.length]);
+  return shuffle(out);
+}
+// הרמה שבה תוצג השאלה הבאה בנושא הזה
+function levelFor(t){ return level==='auto' ? (S.lv[t]||1) : +level; }
+// בוחרים שאלה מהנושא והרמה, ומעדיפים שאלות שלא הוצגו לאחרונה
+function makeQ(t){
+  const want=levelFor(t), seen=new Set(loadSeen());
+  const order=[want, want-1, want+1, want-2, want+2].filter(l=>l>=1&&l<=3);
+  let q=null;
+  for(const pass of [0,1,2]){
+    for(const l of order){
+      const pool=QUESTIONS.filter(x=>x.t===t && x.l===l && !S.used.has(x.id) && (pass>0 || !seen.has(x.id)));
+      if(pool.length){ q=pool[Math.floor(Math.random()*pool.length)]; break; }
+    }
+    if(q) break;
+    if(pass===1) S.used.clear(); // נגמרו כל השאלות בנושא: מתחילים סבב חדש
+  }
+  S.used.add(q.id);
+  const ord=shuffle([0,1,2,3]);
+  return {...q, opts:ord.map(i=>q.a[i]), correct:ord.indexOf(0)};
+}
+// במצב מותאם: עדכון הרמה לפי התשובה
+function adapt(t, ok){
+  if(level!=='auto') return;
+  const st=S.st[t]=S.st[t]||{ok:0,bad:0};
+  let lv=S.lv[t]||1;
+  if(ok){ st.ok++; st.bad=0; if(st.ok>=UP_AFTER && lv<3){ lv++; st.ok=0; } }
+  else { st.bad++; st.ok=0; if(st.bad>=DOWN_AFTER && lv>1){ lv--; st.bad=0; } }
+  S.lv[t]=lv;
+  const all=loadLvl(); all[t]=lv; saveJSON(K('lvl'), all);
+}
+
+// ---------- התרגול ----------
+function start(){
+  S={ mode, count, plan:planTopics(), qs:[], i:0, res:[], qStart:0, deadline:0, tick:null,
+      seenTopics:new Set(), done:false, used:new Set(), lv:loadLvl(), st:{} };
+  show('quiz');
+  if(mode==='timed'){
+    S.deadline=Date.now()+S.count*SECONDS_PER_Q*1000;
+    $('#timer').classList.remove('hidden');
+    S.tick=setInterval(updateTimer,250); updateTimer();
+  } else $('#timer').classList.add('hidden');
+  renderQ();
+}
+function updateTimer(){
+  const left=(S.deadline-Date.now())/1000;
+  $('#timer').textContent='⏱ '+fmt(left);
+  $('#timer').classList.toggle('low', left<=30);
+  if(left<=0) finish(true);
+}
+function renderQ(){
+  if(!S.qs[S.i]) S.qs[S.i]=makeQ(S.plan[S.i]);
+  const q=S.qs[S.i], t=TOPICS[q.t];
+  markSeen(q.id);
+  $('#bar').style.width=(S.i/S.count*100)+'%';
+  let tip='';
+  if(S.mode==='learn' && !S.seenTopics.has(q.t)){ S.seenTopics.add(q.t); tip=`<div class="tipbox">💡 <b>טיפ ל${t.name}:</b> ${t.tip}</div>`; }
+  const c=$('#qcard'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  c.innerHTML = `${tip}
+    <span class="tag" style="background:${t.color}">${t.icon} ${t.name}</span>${lvlBadge(q.l)}<span class="qnum">שאלה ${S.i+1} מתוך ${S.count}</span>
+    <div class="qtext ${q.big?'big':''} ${q.t==='num'?'ltr':''}"${q.big?` style="font-size:${bigSize(q.q)}px"`:''}>${esc(q.q)}</div>
+    <div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.big?'big':''}" data-k="${k}"><span class="l">${LETTERS[k]}</span><span class="v">${esc(o)}</span></button>`).join('')}</div>
+    <div id="fb"></div>`;
+  // סדרת צורות ארוכה: מקטינים את הכתב עד שהיא נכנסת בשורה אחת
+  const qt=c.querySelector('.qtext.big');
+  if(qt){ let fs=parseInt(qt.style.fontSize)||32; while(qt.scrollWidth>qt.clientWidth+1 && fs>13){ fs--; qt.style.fontSize=fs+'px'; qt.style.letterSpacing='1px'; } }
+  S.qStart=Date.now();
+}
+$('#qcard').addEventListener('click', e=>{
+  const b=e.target.closest('.opt'); if(!b || b.disabled || !S || S.done) return;
+  answer(+b.dataset.k, b);
+});
+function answer(k, btn){
+  const q=S.qs[S.i], ok=k===q.correct;
+  S.res.push({q, chosen:k, ok, sec:(Date.now()-S.qStart)/1000});
+  adapt(q.t, ok);
+  const btns=[...document.querySelectorAll('.opt')]; btns.forEach(x=>x.disabled=true);
+  if(S.mode==='learn'){
+    btns[q.correct].classList.add('right'); if(!ok) btn.classList.add('wrong');
+    $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'no'} pop"><b>${ok?'🎉 נכון מאוד!':'❌ לא נכון. התשובה הנכונה: '+esc(q.opts[q.correct])}</b>${esc(q.e)}</div>
+      <button class="cta next" id="nextBtn">${S.i+1<S.count?'לשאלה הבאה ←':'לתוצאות 🏁'}</button>`;
+    $('#nextBtn').onclick=next;
+  } else {
+    btn.classList.add('picked');
+    setTimeout(next, 280);
+  }
+}
+function next(){ if(!S || S.done) return; S.i++; if(S.i>=S.count) finish(false); else renderQ(); }
+$('#quit').onclick=()=>{ if(confirmQuit()){ stopTimer(); S=null; show('home'); } };
+function confirmQuit(){ return !S || S.res.length===0 || window.confirm('לצאת מהתרגול? ההתקדמות לא תישמר.'); }
+function stopTimer(){ if(S && S.tick){ clearInterval(S.tick); S.tick=null; } }
+
+// ---------- סיום ותוצאות ----------
+function finish(timeUp){
+  if(!S || S.done) return; S.done=true; stopTimer();
+  // שאלות שלא נענו בזמן נחשבות טעות (ומוצגות עם התשובה הנכונה)
+  for(let j=S.res.length;j<S.count;j++){ if(!S.qs[j]) S.qs[j]=makeQ(S.plan[j]); S.res.push({q:S.qs[j], chosen:-1, ok:false, sec:0}); }
+  const n=S.res.length, right=S.res.filter(r=>r.ok).length, pct=Math.round(right/n*100);
+  const answered=S.res.filter(r=>r.chosen>=0);
+  const avg=answered.length? Math.round(answered.reduce((a,r)=>a+r.sec,0)/answered.length):0;
+  const h=loadHist(); h.unshift({d:Date.now(), mode:S.mode, n, pct}); saveHist(h);
+  report({v:2, test:TEST||undefined, d:new Date().toISOString(), mode:S.mode, level, n, right, pct, avg, timeUp:!!timeUp,
+          qs:S.res.map(r=>[r.q.id, r.q.t, r.ok?1:0, r.chosen<0?-1:Math.round(r.sec), r.q.l])});
+
+  show('results');
+  $('#rTitle').textContent = timeUp ? '⏰ הזמן נגמר!' : 'סיימת! 🎉';
+  $('#rSub').textContent = {learn:'תרגול לימוד',free:'תרגול חופשי',timed:'תרגול עם זמן'}[S.mode]+' · '+n+' שאלות'
+    + (level==='auto' ? ' · רמה מותאמת' : ' · רמה '+LEVELS[+level]);
+  $('#pct').textContent=pct;
+  setTimeout(()=>{ $('#arc').style.strokeDashoffset = 452.4*(1-pct/100); },60);
+  $('#msg').textContent = pct>=90?'מדהים! אתה תותח 🏆': pct>=75?'כל הכבוד, עבודה מצוינת! 💪': pct>=50?'יפה! עוד קצת תרגול ואתה שם 👍':'לא נורא, כל תרגול מקדם אותך 🌱';
+  $('#sRight').textContent=right; $('#sWrong').textContent=n-right; $('#sAvg').textContent=avg;
+
+  // לפי נושא (ובמצב מותאם: באיזו רמה הוא עכשיו)
+  const by={};
+  S.res.forEach(r=>{ const k=r.q.t; by[k]=by[k]||{n:0,ok:0,sec:0}; by[k].n++; if(r.ok) by[k].ok++; by[k].sec+=r.sec; });
+  $('#byTopic').innerHTML = Object.entries(by).map(([k,v])=>{ const t=TOPICS[k], p=Math.round(v.ok/v.n*100);
+    const now = level==='auto' ? `<div class="lvlnow">הרמה שלך עכשיו בנושא הזה: ${lvlBadge(S.lv[k]||1)}</div>` : '';
+    return `<div class="tbar"><div class="h"><span>${t.icon} ${t.name}</span><span><b>${v.ok}/${v.n}</b> · ${Math.round(v.sec/v.n)} שנ׳ בממוצע</span></div><div class="b"><i style="width:${p}%;background:${t.color}"></i></div>${now}</div>`; }).join('');
+
+  // כל השאלות: הטעויות קודם
+  const list=S.res.map((r,idx)=>({...r,idx})).sort((a,b)=>a.ok-b.ok || a.idx-b.idx);
+  $('#qlist').innerHTML = list.map(r=>{ const q=r.q, t=TOPICS[q.t];
+    const yours = r.chosen<0 ? '<i>לא נענתה</i>' : esc(q.opts[r.chosen]);
+    return `<div class="qitem ${r.ok?'ok':'no'}">
+      <div class="top"><span>${t.icon} ${t.name} · שאלה ${r.idx+1} ${lvlBadge(q.l)}</span><span>${r.chosen<0?'':Math.round(r.sec)+' שנ׳ '}<span class="badge ${r.ok?'ok':'no'}">${r.ok?'✓ נכון':'✗ טעות'}</span></span></div>
+      <div class="qq ${q.big?'big':''} ${q.t==='num'?'ltr':''}">${esc(q.q)}</div>
+      ${r.ok ? `<div class="ans">התשובה שלך: <b>${yours}</b></div>` :
+       `<div class="ans">התשובה שלך: <b style="color:var(--bad)">${yours}</b><br>התשובה הנכונה: <b style="color:var(--ok)">${esc(q.opts[q.correct])}</b></div>
+        <div class="exp">💡 ${esc(q.e)}</div>`}
+    </div>`; }).join('');
+}
+$('#again').onclick=start;
+$('#home2').onclick=()=>{ renderHist(); show('home'); };
+$('#start').onclick=start;
+
+renderChips(); renderHist();
+
+// ---------- חלון מצב בדיקה ----------
+async function sha256(t){
+  const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function applyTest(){
+  $('#testBar').classList.toggle('hidden', !TEST);
+  $('#lockBtn').textContent = TEST ? '🧪' : '🔒';
+  renderHist();
+}
+function openTM(){
+  $('#tmLogin').classList.toggle('hidden', TEST); $('#tmActive').classList.toggle('hidden', !TEST);
+  $('#tmErr').classList.add('hidden'); $('#tmMsg').classList.add('hidden'); $('#tmCode').value='';
+  $('#testModal').classList.remove('hidden');
+  if(!TEST) setTimeout(()=>$('#tmCode').focus(), 50);
+}
+function closeTM(){ $('#testModal').classList.add('hidden'); }
+$('#lockBtn').onclick=openTM;
+$('#tmCancel').onclick=closeTM; $('#tmClose').onclick=closeTM;
+$('#testModal').addEventListener('click', e=>{ if(e.target.id==='testModal') closeTM(); });
+async function tryCode(){
+  let ok=false;
+  try{ ok = (await sha256($('#tmCode').value.trim()))===TEST_CODE_HASH; }catch(e){}
+  if(!ok){ $('#tmErr').classList.remove('hidden'); $('#tmCode').select(); return; }
+  TEST=true; try{ localStorage.setItem('idan_testmode','1'); }catch(e){}
+  applyTest(); closeTM();
+}
+$('#tmEnter').onclick=tryCode;
+$('#tmCode').addEventListener('keydown', e=>{ if(e.key==='Enter') tryCode(); });
+$('#tmExit').onclick=()=>{ TEST=false; try{ localStorage.removeItem('idan_testmode'); }catch(e){} applyTest(); closeTM(); };
+$('#tmClear').onclick=()=>{
+  // שולחים "סימן מחיקה": בלוח יוצגו רק בדיקות שנעשו אחריו
+  report({v:2, test:true, clear:true, d:new Date().toISOString(), qs:[]});
+  try{ localStorage.removeItem('idan_test_hist'); localStorage.removeItem('idan_test_lvl'); localStorage.removeItem('idan_test_seen'); }catch(e){}
+  renderHist();
+  const m=$('#tmMsg'); m.textContent='✓ נשלח. תוצאות הבדיקה יימחקו מהלוח בעדכון הבא שלו.'; m.classList.remove('hidden');
+};
+applyTest();
+
+// ---------- שליחת התוצאות להורים ----------
+// אם אין אינטרנט, התוצאה נשמרת בטלפון ונשלחת בפעם הבאה שיש חיבור
+function loadOut(){ try{ return JSON.parse(localStorage.getItem('idan_outbox')||'[]'); }catch(e){ return []; } }
+function saveOut(o){ try{ localStorage.setItem('idan_outbox', JSON.stringify(o.slice(-50))); }catch(e){} }
+function report(rec){ const o=loadOut(); o.push(rec); saveOut(o); flush(); }
+let flushing=false;
+async function flush(){
+  if(flushing || !FORM_URL) return; flushing=true;
+  try{
+    let o=loadOut();
+    while(o.length){
+      const body=new URLSearchParams(); body.append(FORM_FIELD, JSON.stringify(o[0]));
+      await fetch(FORM_URL,{method:'POST',mode:'no-cors',body});
+      o.shift(); saveOut(o);
+    }
+  }catch(e){ /* אין חיבור, ננסה שוב אחר כך */ }
+  flushing=false;
+}
+window.addEventListener('online', flush);
+flush();
+
+// ---------- התקנה כאפליקציה (עובד גם בלי אינטרנט) ----------
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
