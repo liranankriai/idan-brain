@@ -127,6 +127,14 @@
   .sheet h2{margin:0 0 6px;font-size:20px}
   .sheet input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);margin-top:10px;font-family:inherit}
   .err{color:var(--bad);font-weight:700;margin-top:8px;text-align:center}
+  .pchg{font-size:11px;margin-top:4px;color:var(--muted)}
+  .pdaily{display:flex;align-items:flex-end;gap:3px;height:150px;direction:ltr;margin-bottom:6px}
+  .pbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+  .pbar i{display:block;width:100%;border-radius:5px 5px 0 0;min-height:0}
+  .pbar .pv{font-size:10px;color:var(--muted);height:14px}
+  .pbar .pd{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap}
+  details.qitem summary{list-style:none;cursor:pointer}
+  details.qitem summary::-webkit-details-marker{display:none}
   .hidden{display:none!important}
   .pop{animation:pop .25s ease}
   @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -229,21 +237,48 @@
 <div id="testModal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="sheet">
     <div id="tmLogin">
-      <h2>🔒 מצב בדיקה להורים</h2>
-      <p class="hint">במצב בדיקה התוצאות נשמרות בנפרד, ולא נספרות בהתקדמות של עידן.</p>
+      <h2>🔒 אזור הורים</h2>
+      <p class="hint">כאן נמצאים דו"ח ההתקדמות של עידן ומצב הבדיקה.</p>
       <input id="tmCode" type="password" inputmode="numeric" autocomplete="off" placeholder="הקלידו קוד" maxlength="12">
       <div id="tmErr" class="err hidden">הקוד לא נכון</div>
       <div class="row" style="margin-top:12px"><button class="cta" id="tmEnter" style="flex:2">כניסה</button><button class="ghost" id="tmCancel" style="flex:1">ביטול</button></div>
     </div>
-    <div id="tmActive" class="hidden">
-      <h2>🧪 מצב בדיקה פעיל</h2>
-      <p class="hint">כל תרגול שתעשו עכשיו יופיע בלוח המעקב בלשונית "הבדיקות שלי" בלבד.</p>
-      <button class="ghost" id="tmClear" style="margin-bottom:10px">🗑 מחיקת תוצאות הבדיקה מהלוח</button>
-      <div id="tmMsg" class="hint hidden"></div>
-      <div class="row" style="margin-top:10px"><button class="cta" id="tmExit" style="flex:2">יציאה ממצב בדיקה</button><button class="ghost" id="tmClose" style="flex:1">סגירה</button></div>
+    <div id="tmMenu" class="hidden">
+      <h2>👋 אזור הורים</h2>
+      <button class="cta" id="tmReport" style="margin:8px 0 12px">📊 דו"ח ההתקדמות של עידן</button>
+      <div class="card" style="box-shadow:none;border:2px solid var(--line);margin-bottom:10px">
+        <b id="tmTestTitle">🧪 מצב בדיקה</b>
+        <p class="hint" id="tmTestHint" style="margin:6px 0 10px">במצב בדיקה אפשר לתרגל בלי שהתוצאות ייכנסו לדו"ח של עידן.</p>
+        <button class="ghost" id="tmToggle">כניסה למצב בדיקה</button>
+        <button class="ghost hidden" id="tmClear" style="margin-top:8px">🗑 מחיקת תוצאות הבדיקה</button>
+        <div id="tmMsg" class="hint hidden"></div>
+      </div>
+      <button class="ghost" id="tmClose">סגירה</button>
     </div>
   </div>
 </div>
+
+<!-- דו"ח הורים: מחושב מהתרגולים שנשמרו בטלפון הזה -->
+<section id="parent" class="hidden">
+  <div class="wrap">
+    <div class="topbar"><button class="x" id="pBack" aria-label="חזרה">✕</button><b style="flex:1;font-size:18px">📊 ההתקדמות של עידן</b></div>
+    <p class="hint" id="pLead" style="margin:0 0 12px"></p>
+    <div id="pEmpty" class="card hidden"><b>עוד אין תרגולים.</b><p class="hint">אחרי שעידן יסיים תרגול (לא במצב בדיקה), הדו"ח יופיע כאן.</p></div>
+    <div id="pBody">
+      <div class="stats" style="grid-template-columns:repeat(2,1fr);margin:0 0 14px">
+        <div class="stat"><b id="pPct7">—</b><span>ציון ב-7 הימים האחרונים</span><div id="pChg" class="pchg"></div></div>
+        <div class="stat"><b id="pDays7">—</b><span>ימי תרגול השבוע</span><div class="pchg">רצף: <span id="pStreak">—</span> ימים</div></div>
+        <div class="stat"><b id="pQ7">—</b><span>שאלות השבוע</span><div class="pchg">בסך הכול: <span id="pQtot">—</span></div></div>
+        <div class="stat"><b id="pAvg">—</b><span>שניות לשאלה (בממוצע)</span><div class="pchg">במבחן: כדקה לשאלה</div></div>
+      </div>
+      <div class="card"><h2>ציון יומי (14 הימים האחרונים)</h2><div id="pDaily" class="pdaily"></div><div class="hint">כל עמודה היא יום. עמודה ריקה: יום בלי תרגול.</div></div>
+      <div class="card"><h2>לפי נושא</h2><div id="pTopics"></div></div>
+      <div class="card"><h2>השאלות שהכי קשות לו</h2><div id="pHard"></div></div>
+      <div class="card"><h2>התרגולים האחרונים</h2><div id="pSess"></div></div>
+      <p class="hint" style="text-align:center">הדו"ח מחושב מהתרגולים שנשמרו בטלפון הזה. אם מוחקים את נתוני הדפדפן או מחליפים טלפון, ההיסטוריה נמחקת.</p>
+    </div>
+  </div>
+</section>
 
 <script src="questions.js"></script>
 <script>
@@ -294,7 +329,7 @@ function markSeen(id){ const s=loadSeen().filter(x=>x!==id); s.push(id); saveJSO
 function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
-function show(id){ ['home','quiz','results'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id)); window.scrollTo(0,0); }
+function show(id){ ['home','quiz','results','parent'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id)); window.scrollTo(0,0); }
 // גודל הכתב בשאלות צורות: סדרה ארוכה מקבלת כתב קטן יותר כדי שתישאר בשורה אחת
 function bigSize(txt){ return Math.max(15, Math.min(32, Math.floor(560/[...txt].length))); }
 function lvlBadge(l){ return `<span class="lvl lvl${l}">${LEVELS[l]}</span>`; }
@@ -439,8 +474,9 @@ function finish(timeUp){
   const answered=S.res.filter(r=>r.chosen>=0);
   const avg=answered.length? Math.round(answered.reduce((a,r)=>a+r.sec,0)/answered.length):0;
   const h=loadHist(); h.unshift({d:Date.now(), mode:S.mode, n, pct}); saveHist(h);
-  report({v:2, test:TEST||undefined, d:new Date().toISOString(), mode:S.mode, level, n, right, pct, avg, timeUp:!!timeUp,
-          qs:S.res.map(r=>[r.q.id, r.q.t, r.ok?1:0, r.chosen<0?-1:Math.round(r.sec), r.q.l])});
+  const rec={v:2, test:TEST||undefined, d:new Date().toISOString(), mode:S.mode, level, n, right, pct, avg, timeUp:!!timeUp,
+          qs:S.res.map(r=>[r.q.id, r.q.t, r.ok?1:0, r.chosen<0?-1:Math.round(r.sec), r.q.l])};
+  saveSession(rec); report(rec);
 
   show('results');
   $('#rTitle').textContent = timeUp ? '⏰ הזמן נגמר!' : 'סיימת! 🎉';
@@ -476,7 +512,7 @@ $('#start').onclick=start;
 
 renderChips(); renderHist();
 
-// ---------- חלון מצב בדיקה ----------
+// ---------- אזור הורים: מצב בדיקה ודו"ח ----------
 async function sha256(t){
   const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -486,11 +522,19 @@ function applyTest(){
   $('#lockBtn').textContent = TEST ? '🧪' : '🔒';
   renderHist();
 }
+function showMenu(){
+  $('#tmLogin').classList.add('hidden'); $('#tmMenu').classList.remove('hidden');
+  $('#tmToggle').textContent = TEST ? 'יציאה ממצב בדיקה' : 'כניסה למצב בדיקה';
+  $('#tmTestTitle').textContent = TEST ? '🧪 מצב בדיקה פעיל' : '🧪 מצב בדיקה';
+  $('#tmClear').classList.toggle('hidden', !TEST);
+}
 function openTM(){
-  $('#tmLogin').classList.toggle('hidden', TEST); $('#tmActive').classList.toggle('hidden', !TEST);
   $('#tmErr').classList.add('hidden'); $('#tmMsg').classList.add('hidden'); $('#tmCode').value='';
   $('#testModal').classList.remove('hidden');
-  if(!TEST) setTimeout(()=>$('#tmCode').focus(), 50);
+  // במצב בדיקה ההורה כבר הזין קוד, ולכן נכנסים ישר לתפריט
+  if(TEST){ showMenu(); return; }
+  $('#tmLogin').classList.remove('hidden'); $('#tmMenu').classList.add('hidden');
+  setTimeout(()=>$('#tmCode').focus(), 50);
 }
 function closeTM(){ $('#testModal').classList.add('hidden'); }
 $('#lockBtn').onclick=openTM;
@@ -500,19 +544,83 @@ async function tryCode(){
   let ok=false;
   try{ ok = (await sha256($('#tmCode').value.trim()))===TEST_CODE_HASH; }catch(e){}
   if(!ok){ $('#tmErr').classList.remove('hidden'); $('#tmCode').select(); return; }
-  TEST=true; try{ localStorage.setItem('idan_testmode','1'); }catch(e){}
-  applyTest(); closeTM();
+  showMenu();
 }
 $('#tmEnter').onclick=tryCode;
 $('#tmCode').addEventListener('keydown', e=>{ if(e.key==='Enter') tryCode(); });
-$('#tmExit').onclick=()=>{ TEST=false; try{ localStorage.removeItem('idan_testmode'); }catch(e){} applyTest(); closeTM(); };
-$('#tmClear').onclick=()=>{
-  // שולחים "סימן מחיקה": בלוח יוצגו רק בדיקות שנעשו אחריו
-  report({v:2, test:true, clear:true, d:new Date().toISOString(), qs:[]});
-  try{ localStorage.removeItem('idan_test_hist'); localStorage.removeItem('idan_test_lvl'); localStorage.removeItem('idan_test_seen'); }catch(e){}
-  renderHist();
-  const m=$('#tmMsg'); m.textContent='✓ נשלח. תוצאות הבדיקה יימחקו מהלוח בעדכון הבא שלו.'; m.classList.remove('hidden');
+$('#tmToggle').onclick=()=>{
+  TEST=!TEST;
+  try{ TEST ? localStorage.setItem('idan_testmode','1') : localStorage.removeItem('idan_testmode'); }catch(e){}
+  applyTest(); closeTM();
 };
+$('#tmClear').onclick=()=>{
+  report({v:2, test:true, clear:true, d:new Date().toISOString(), qs:[]});
+  try{ ['hist','lvl','seen','sessions'].forEach(n=>localStorage.removeItem('idan_test_'+n)); }catch(e){}
+  renderHist();
+  const m=$('#tmMsg'); m.textContent='✓ תוצאות הבדיקה נמחקו מהטלפון.'; m.classList.remove('hidden');
+};
+$('#tmReport').onclick=()=>{ closeTM(); renderParent(); show('parent'); };
+$('#pBack').onclick=()=>{ renderHist(); show('home'); };
+
+// כל התרגולים של עידן (לא כולל מצב בדיקה) נשמרים בטלפון כדי לבנות את הדו"ח
+function saveSession(rec){ const all=loadJSON(K('sessions'), []); all.push(rec); saveJSON(K('sessions'), all.slice(-1500)); }
+
+function dayKey(d){ const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function pctOf(ok,n){ return n? Math.round(ok*100/n) : null; }
+function renderParent(){
+  const ss=loadJSON('idan_sessions', []);
+  $('#pEmpty').classList.toggle('hidden', ss.length>0); $('#pBody').classList.toggle('hidden', ss.length===0);
+  if(!ss.length){ $('#pLead').textContent=''; return; }
+  const now=new Date(), today=dayKey(now);
+  const daysAgo=d=>Math.round((new Date(dayKey(now)) - new Date(dayKey(d)))/86400000);
+  const ans=[]; ss.forEach(s=>(s.qs||[]).forEach(q=>ans.push({d:s.d, id:q[0], t:q[1], ok:q[2], sec:q[3], l:q[4]})));
+  const w7=ans.filter(a=>daysAgo(a.d)<=6), p7=ans.filter(a=>daysAgo(a.d)>=7 && daysAgo(a.d)<=13);
+  const okc=a=>a.filter(x=>x.ok).length;
+  const pct7=pctOf(okc(w7),w7.length), pctPrev=pctOf(okc(p7),p7.length);
+  const days7=new Set(ss.filter(s=>daysAgo(s.d)<=6).map(s=>dayKey(s.d))).size;
+  const active=new Set(ss.map(s=>dayKey(s.d)));
+  let streak=0, d=new Date(now); if(!active.has(today)) d.setDate(d.getDate()-1);
+  while(active.has(dayKey(d))){ streak++; d.setDate(d.getDate()-1); }
+  const secs=ans.filter(a=>a.sec>=0); const avg=secs.length? Math.round(secs.reduce((x,a)=>x+a.sec,0)/secs.length) : null;
+  $('#pPct7').textContent = pct7==null?'—':pct7+'%';
+  const chg=$('#pChg');
+  if(pct7!=null && pctPrev!=null){ const c=pct7-pctPrev; chg.textContent=(c>0?'▲ +':c<0?'▼ ':'')+c+' לעומת השבוע הקודם'; chg.style.color=c>0?'var(--ok)':c<0?'var(--bad)':'var(--muted)'; }
+  else { chg.textContent='אין עדיין השוואה לשבוע הקודם'; chg.style.color='var(--muted)'; }
+  $('#pDays7').textContent=days7+' / 7'; $('#pStreak').textContent=streak;
+  $('#pQ7').textContent=w7.length; $('#pQtot').textContent=ans.length; $('#pAvg').textContent=avg==null?'—':avg;
+  const last=ss[ss.length-1];
+  $('#pLead').textContent=`תרגול אחרון: ${new Date(last.d).toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})} · ${ss.length} תרגולים בסך הכול`;
+
+  // ציון יומי, 14 ימים
+  let bars='';
+  for(let i=13;i>=0;i--){
+    const dd=new Date(now); dd.setDate(dd.getDate()-i); const k=dayKey(dd);
+    const a=ans.filter(x=>dayKey(x.d)===k); const p=pctOf(okc(a),a.length);
+    const col=p==null?'transparent':p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--bad)';
+    bars+=`<div class="pbar" title="${dd.getDate()}/${dd.getMonth()+1}"><span class="pv">${p==null?'':p}</span><i style="height:${p==null?0:Math.max(4,Math.round(p*1.1))}px;background:${col}"></i><span class="pd">${dd.getDate()}/${dd.getMonth()+1}</span></div>`;
+  }
+  $('#pDaily').innerHTML=bars;
+
+  // לפי נושא + הרמה הנוכחית
+  const lv=loadJSON('idan_lvl', {});
+  $('#pTopics').innerHTML=Object.entries(TOPICS).map(([k,t])=>{
+    const a=ans.filter(x=>x.t===k), a7=w7.filter(x=>x.t===k); const p=pctOf(okc(a),a.length), q7=pctOf(okc(a7),a7.length);
+    const s=a.filter(x=>x.sec>=0); const av=s.length?Math.round(s.reduce((x,y)=>x+y.sec,0)/s.length):null;
+    return `<div class="tbar"><div class="h"><span>${t.icon} ${t.name} ${lvlBadge(lv[k]||1)}</span><span><b>${p==null?'—':p+'%'}</b> · ${a.length} שאלות${av==null?'':' · '+av+' שנ׳'}</span></div><div class="b"><i style="width:${p||0}%;background:${p!=null&&p<60?'var(--bad)':t.color}"></i></div>${a7.length?`<div class="lvlnow">השבוע: ${q7}% (${a7.length} שאלות)</div>`:''}</div>`;
+  }).join('') + '<div class="hint">התווית ליד כל נושא היא הרמה שעידן נמצא בה עכשיו במצב "מותאם".</div>';
+
+  // שאלות קשות
+  const per={}; ans.forEach(a=>{ if(!QUESTIONS[a.id]) return; const p=per[a.id]=per[a.id]||{n:0,w:0}; p.n++; if(!a.ok) p.w++; });
+  const hard=Object.entries(per).filter(([,v])=>v.w>0).sort((x,y)=>y[1].w-x[1].w || y[1].w/y[1].n - x[1].w/x[1].n).slice(0,8);
+  $('#pHard').innerHTML = hard.length ? hard.map(([id,v])=>{ const q=QUESTIONS[id], t=TOPICS[q.t];
+    return `<details class="qitem no"><summary><span class="top"><span>${t.icon} ${t.name} ${lvlBadge(q.l)}</span><span class="badge no">${v.w} טעויות מתוך ${v.n}</span></span><div class="qq ${q.big?'big':''} ${q.t==='num'?'ltr':''}">${esc(q.q)}</div></summary>
+      <div class="ans">התשובה הנכונה: <b style="color:var(--ok)">${esc(q.a[0])}</b></div><div class="exp">💡 ${esc(q.e)}</div></details>`; }).join('')
+    : '<p class="hint">עוד אין שאלות שעידן טעה בהן.</p>';
+
+  // תרגולים אחרונים
+  const names={learn:'לימוד',free:'חופשי',timed:'עם זמן'};
+  $('#pSess').innerHTML = ss.slice(-10).reverse().map(s=>`<div class="hist"><span>${names[s.mode]||s.mode} · ${s.level==='auto'?'מותאם':(LEVELS[+s.level]||'')} · ${s.n} שאלות<br><small style="color:var(--muted)">${new Date(s.d).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})} · ${s.avg} שנ׳ לשאלה</small></span><b style="color:${s.pct>=80?'var(--ok)':s.pct>=60?'var(--warn)':'var(--bad)'}">${s.pct}</b></div>`).join('');
+}
 applyTest();
 
 // ---------- שליחת התוצאות להורים ----------
